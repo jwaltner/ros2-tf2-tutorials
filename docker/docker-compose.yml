@@ -4,16 +4,34 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/myros-jazzy-ros-base-dev.dockerfile
-    image: myros-base:latest # This gives it a tag for the next stage to find
+      args:
+        - ROS_DISTRO=jazzy
+    # Tagging this specifically so the TF2 dockerfile's FROM clause can find it
+    image: myros:jazzy-ros-base-dev 
 
   # This is the service VSCode will actually enter
   tf2-dev:
     build:
       context: ..
       dockerfile: .devcontainer/myros-jazzy-tf2-dev.dockerfile
-    image: myros-tf2:latest
+      args:
+        - ROS_DISTRO=jazzy
+    image: myros:jazzy-tf2-dev
     depends_on:
       - ros-base
+    # Pass the host UID/GID to your entrypoint.sh logic
+    environment:
+      - LOCAL_UID=1000
+      - LOCAL_GID=1000
+      - DISPLAY=${DISPLAY}
+      - XAUTHORITY=/tmp/.Xauthority
+    network_mode: host
+    ipc: host
+    privileged: true
     volumes:
       - ..:/workspace:cached
-    user: "1000" # Ensuring your UID 1000 rule
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ~/.Xauthority:/tmp/.Xauthority:rw
+      - /dev:/dev
+    # This ensures the container stays alive for your 'tf2-dev-exec' function
+    command: tail -f /dev/null

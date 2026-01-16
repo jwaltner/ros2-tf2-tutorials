@@ -1,52 +1,44 @@
 {
-    "name": "ROS 2 Jazzy TF2 Dev",
-    "image": "myros:jazzy-tf2-dev",
-
-    // Equivalent to --ipc host, --network host, --privileged
-    "runArgs": [
-        "--ipc=host",
-        "--network=host",
-        "--privileged",
-        "--name=tf2-test-container",
-        "-e", "DISPLAY=${localEnv:DISPLAY}",
-        "-e", "XAUTHORITY=/tmp/.Xauthority"
+    "name": "ROS 2 Jazzy TF2 Development",
+    // "image": "myros:jazzy-tf2-dev",
+    "dockerComposeFile": [
+        "../docker-compose.yml"
     ],
-
-    // Mounts: Equivalent to -v /dev:/dev and the workspace mount
-    "mounts": [
-        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
-        "source=${localEnv:HOME}/.Xauthority,target=/tmp/.Xauthority,type=bind,consistency=cached",
-        "source=/dev,target=/dev,type=bind"
-    ],
-
-    // Ensure the container user is UID 1000 to match host
-    "containerUser": "ubuntu",
+    "service": "tf2-dev",
+    "workspaceFolder": "/workspace",
+    
+    // We target 'ubuntu' as the remoteUser because that is the default 1000 user 
+    // in Jazzy, or 'developer' if your entrypoint.sh finishes its transition.
+    // "containerUser": "ubuntu",  // the default is root.  our entrypoint.sh needs to start as root in order to run properly
     "remoteUser": "ubuntu",
-    
-    // This is the default, but setting it explicitly follows your rule of transparency
-    // This will update the container's user ID to the user ID of whoever is running this dev environment
-    // so that we will not get any permission errors 
-    "updateRemoteUserUID": true,
-    
+
     "initializeCommand": "xhost +local:docker",
 
     "customizations": {
         "vscode": {
             "settings": {
+                // Sourcing for the integrated terminal
                 "terminal.integrated.profiles.linux": {
                     "bash": {
                         "path": "/bin/bash",
                         "args": ["-l"]
                     }
                 },
+                "terminal.integrated.defaultProfile.linux": "bash",
+                // Pylance Type Hinting Paths
                 "python.analysis.extraPaths": [
                     "/opt/ros/jazzy/lib/python3.12/site-packages",
                     "/workspace/install/local_setup/lib/python3.12/site-packages"
                 ]
-            }
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-iot.vscode-ros",
+                "redhat.vscode-yaml"
+            ]
         }
     },
 
-    // Sourcing logic specifically for the ubuntu user
+    // Ensure the environment is sourced for every new bash shell
     "postCreateCommand": "echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc && echo 'if [ -f /workspace/install/setup.bash ]; then source /workspace/install/setup.bash; fi' >> ~/.bashrc"
 }
