@@ -2,7 +2,7 @@
     "name": "ROS 2 Jazzy TF2 Development",
     // "image": "myros:jazzy-tf2-dev",
     "dockerComposeFile": [
-        "../docker-compose.yml"
+        "../docker/docker-compose.yml"
     ],
     "service": "tf2-dev",
     "workspaceFolder": "/workspace",
