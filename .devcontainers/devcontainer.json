@@ -1,0 +1,52 @@
+{
+    "name": "ROS 2 Jazzy TF2 Dev",
+    "image": "myros:jazzy-tf2-dev",
+
+    // Equivalent to --ipc host, --network host, --privileged
+    "runArgs": [
+        "--ipc=host",
+        "--network=host",
+        "--privileged",
+        "--name=tf2-test-container",
+        "-e", "DISPLAY=${localEnv:DISPLAY}",
+        "-e", "XAUTHORITY=/tmp/.Xauthority"
+    ],
+
+    // Mounts: Equivalent to -v /dev:/dev and the workspace mount
+    "mounts": [
+        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
+        "source=${localEnv:HOME}/.Xauthority,target=/tmp/.Xauthority,type=bind,consistency=cached",
+        "source=/dev,target=/dev,type=bind"
+    ],
+
+    // Ensure the container user is UID 1000 to match host
+    "containerUser": "ubuntu",
+    "remoteUser": "ubuntu",
+    
+    // This is the default, but setting it explicitly follows your rule of transparency
+    // This will update the container's user ID to the user ID of whoever is running this dev environment
+    // so that we will not get any permission errors 
+    "updateRemoteUserUID": true,
+    
+    "initializeCommand": "xhost +local:docker",
+
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.profiles.linux": {
+                    "bash": {
+                        "path": "/bin/bash",
+                        "args": ["-l"]
+                    }
+                },
+                "python.analysis.extraPaths": [
+                    "/opt/ros/jazzy/lib/python3.12/site-packages",
+                    "/workspace/install/local_setup/lib/python3.12/site-packages"
+                ]
+            }
+        }
+    },
+
+    // Sourcing logic specifically for the ubuntu user
+    "postCreateCommand": "echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc && echo 'if [ -f /workspace/install/setup.bash ]; then source /workspace/install/setup.bash; fi' >> ~/.bashrc"
+}

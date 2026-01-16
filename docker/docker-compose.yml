@@ -1,0 +1,19 @@
+services:
+  # This service ensures the base is built
+  ros-base:
+    build:
+      context: ..
+      dockerfile: .devcontainer/myros-jazzy-ros-base-dev.dockerfile
+    image: myros-base:latest # This gives it a tag for the next stage to find
+
+  # This is the service VSCode will actually enter
+  tf2-dev:
+    build:
+      context: ..
+      dockerfile: .devcontainer/myros-jazzy-tf2-dev.dockerfile
+    image: myros-tf2:latest
+    depends_on:
+      - ros-base
+    volumes:
+      - ..:/workspace:cached
+    user: "1000" # Ensuring your UID 1000 rule
