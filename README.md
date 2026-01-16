@@ -81,26 +81,37 @@ Alternately, we can define a shell function in our host `~/.bashrc`
 # add to ~/.bashrc
 # Function to exec into the running ROS 2 Docker container
 # It switches to the host's UID and sources the ROS 2 environment.
+# Usage: `tf2-dev-exec <container-name>`
 tf2-dev-exec() {
+  # Capture the first argument or default to 'tf2-test-container'
+  local CONTAINER_NAME="${1:-tf2-test-container}"
+
   # The setup command that will run inside the container
   local SETUP_COMMAND='
     # 1. Source the base ROS 2 distribution
     source /opt/ros/jazzy/setup.bash;
-    
+
     # 2. Source the built workspace (if it exists)
     if [ -f /workspace/install/setup.bash ]; then
       source /workspace/install/setup.bash;
     fi
-    
+
     # 3. Start a new interactive bash session
     exec bash
   '
-  
+
   # Execute the docker command
   docker exec -it \
     -u "$(id -u)" \
-    tf2-test-container \
+    "${CONTAINER_NAME}" \
     /bin/bash -c "${SETUP_COMMAND}"
+}
+
+# Optionally, add this below the above definition to enable autocomplete with running containers
+complete -F _docker_containers tf2-dev-exec
+_docker_containers() {
+    local cur=${COMP_WORDS[COMP_CWORD]}
+    COMPREPLY=( $(compgen -W "$(docker ps --format '{{.Names}}')" -- "$cur") )
 }
 ```
 
