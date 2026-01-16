@@ -1,2 +1,14 @@
-./pdfs/*
-./log/*
+# ROS 2 Build Artifacts
+build/
+install/
+log/
+
+# Python caching
+__pycache__/
+*.pyc
+
+# Local environment settings
+.venv/
+
+# Project temporary folders
+pdfs/
