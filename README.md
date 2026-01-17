@@ -108,10 +108,17 @@ tf2-dev-exec() {
 }
 
 # Optionally, add this below the above definition to enable autocomplete with running containers
-complete -F _docker_containers tf2-dev-exec
-_docker_containers() {
+# Register the completion function for your custom command
+complete -F _docker_running_containers tf2-dev-exec
+
+_docker_running_containers() {
     local cur=${COMP_WORDS[COMP_CWORD]}
-    COMPREPLY=( $(compgen -W "$(docker ps --format '{{.Names}}')" -- "$cur") )
+    
+    # Generate list of names specifically from RUNNING containers
+    local running_containers=$(docker ps --filter "status=running" --format '{{.Names}}')
+    
+    # Provide the list to the bash completion engine
+    COMPREPLY=( $(compgen -W "${running_containers}" -- "$cur") )
 }
 ```
 
@@ -227,3 +234,7 @@ Follow the tutorial.  Notably, after creating the python node, you will need to:
 * Install any dependencies with `rosdep install -i --from-path src --rosdistro jazzy -y`
 * Build the package `colcon build --packages-select learning_tf2_py`.
 * Source the setup files after building `source install/setup.bash` or `. install/setup.bash`.
+
+## TODO:
+
+Review the ROS Extentions available for VSCode since the microsoft one is deprecated.
